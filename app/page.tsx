@@ -1,293 +1,334 @@
 "use client"
 
-import { useState } from "react"
-import { Sidebar } from "@/components/sidebar"
-import { AddLocationModal, LocationFormData } from "@/components/add-location-modal"
-import { Button } from "@/components/ui/button"
-import { Plus, Search, Building2, MapPin } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import Link from "next/link"
 
-// Sample data for the table
-const sampleLocations: LocationFormData[] = [
-  {
-    country: "United Arab Emirates",
-    city: "Dubai",
-    roadLocation: "Sheikh Zayed Road",
-    developmentEnglishName: "Palm Jumeirah",
-    developmentArabicName: "نخلة جميرا",
-    locationQuality: "A",
-    subDevelopment: "Fronds",
-    buaAreaSqft: "50000",
-    facilityAreaSqft: "10000",
-    amenitiesAreaSqft: "5000",
-    totalLandSizeSqft: "65000",
-    costLandAed: "5000000",
-    costInfrastructureAed: "2000000",
-    costOtherAed: "500000",
-    costTotalAed: "7500000",
-    costTotalPerSqftAed: "115",
-  },
-  {
-    country: "United Arab Emirates",
-    city: "Abu Dhabi",
-    roadLocation: "Corniche Road",
-    developmentEnglishName: "Saadiyat Island",
-    developmentArabicName: "جزيرة السعديات",
-    locationQuality: "A",
-    subDevelopment: "Cultural District",
-    buaAreaSqft: "80000",
-    facilityAreaSqft: "15000",
-    amenitiesAreaSqft: "8000",
-    totalLandSizeSqft: "103000",
-    costLandAed: "8000000",
-    costInfrastructureAed: "3500000",
-    costOtherAed: "750000",
-    costTotalAed: "12250000",
-    costTotalPerSqftAed: "119",
-  },
-  {
-    country: "Saudi Arabia",
-    city: "Riyadh",
-    roadLocation: "King Fahd Road",
-    developmentEnglishName: "KAFD",
-    developmentArabicName: "مركز الملك عبدالله المالي",
-    locationQuality: "B",
-    subDevelopment: "Tower District",
-    buaAreaSqft: "120000",
-    facilityAreaSqft: "25000",
-    amenitiesAreaSqft: "12000",
-    totalLandSizeSqft: "157000",
-    costLandAed: "12000000",
-    costInfrastructureAed: "5000000",
-    costOtherAed: "1200000",
-    costTotalAed: "18200000",
-    costTotalPerSqftAed: "116",
-  },
-]
-
-export default function Home() {
-  const [currentPage, setCurrentPage] = useState("master-location")
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [locations, setLocations] = useState<LocationFormData[]>(sampleLocations)
-  const [searchQuery, setSearchQuery] = useState("")
-
-  const handleAddLocation = (data: LocationFormData) => {
-    setLocations((prev) => [...prev, data])
-  }
-
-  const filteredLocations = locations.filter(
-    (loc) =>
-      loc.developmentEnglishName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      loc.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      loc.country.toLowerCase().includes(searchQuery.toLowerCase())
-  )
-
-  const formatNumber = (value: string) => {
-    const num = parseFloat(value)
-    if (isNaN(num)) return value
-    return num.toLocaleString()
-  }
-
+export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-muted/30">
-      <Sidebar currentPage={currentPage} onPageChange={setCurrentPage} />
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
 
-      {/* Main Content */}
-      <main className="lg:pl-72 min-h-screen">
-        <div className="p-4 pt-16 lg:pt-4 lg:p-8">
-          {currentPage === "master-location" ? (
-            <>
-              {/* Page Header */}
-              <div className="mb-8">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-                      Add Master Location
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                      Manage and add development locations
-                    </p>
-                  </div>
-                  <Button
-                    onClick={() => setIsModalOpen(true)}
-                    className="flex items-center gap-2 shadow-sm"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add Location
-                  </Button>
-                </div>
-              </div>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-              {/* Search & Stats */}
-              <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                <div className="relative w-full sm:w-80">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search locations..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 bg-white"
-                  />
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">{filteredLocations.length}</span>
-                  {filteredLocations.length === 1 ? "location" : "locations"} found
-                </div>
-              </div>
+        :root {
+          --gold: #B8965A;
+          --gold-light: #D4AF7A;
+          --gold-dim: rgba(184, 150, 90, 0.15);
+          --ink: #0F0E0C;
+          --ink-soft: rgba(15, 14, 12, 0.55);
+          --paper: #FAF8F4;
+          --paper-warm: #F3EFE6;
+          --rule: rgba(15, 14, 12, 0.1);
+        }
 
-              {/* Table Container with Horizontal Scroll */}
-              <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1800px]">
-                    <thead>
-                      <tr className="border-b border-border bg-muted/50">
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Country
-                        </th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          City
-                        </th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Road Location
-                        </th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Development (EN)
-                        </th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Development (AR)
-                        </th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Quality
-                        </th>
-                        <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Sub Dev
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          BUA (Sqft)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Facility (Sqft)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Amenities (Sqft)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Total Land (Sqft)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Cost Land (AED)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Cost Infra (AED)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Cost Other (AED)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Cost Total (AED)
-                        </th>
-                        <th className="text-right px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">
-                          Cost/Sqft (AED)
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {filteredLocations.map((location, index) => (
-                        <tr
-                          key={index}
-                          className="hover:bg-muted/30 transition-colors"
-                        >
-                          <td className="px-4 py-3.5 text-sm text-foreground whitespace-nowrap">
-                            {location.country}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground whitespace-nowrap">
-                            {location.city}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-muted-foreground whitespace-nowrap">
-                            {location.roadLocation}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm font-medium text-foreground whitespace-nowrap">
-                            {location.developmentEnglishName}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground whitespace-nowrap" dir="rtl">
-                            {location.developmentArabicName}
-                          </td>
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                              {location.locationQuality}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-muted-foreground whitespace-nowrap">
-                            {location.subDevelopment}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.buaAreaSqft)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.facilityAreaSqft)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.amenitiesAreaSqft)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.totalLandSizeSqft)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.costLandAed)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.costInfrastructureAed)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.costOtherAed)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm font-medium text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.costTotalAed)}
-                          </td>
-                          <td className="px-4 py-3.5 text-sm font-medium text-foreground text-right whitespace-nowrap font-mono">
-                            {formatNumber(location.costTotalPerSqftAed)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+        html, body { height: 100%; }
 
-                {filteredLocations.length === 0 && (
-                  <div className="flex flex-col items-center justify-center py-16 px-4">
-                    <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-4">
-                      <MapPin className="h-6 w-6 text-muted-foreground" />
-                    </div>
-                    <p className="text-muted-foreground text-center">
-                      No locations found. Click &quot;Add Location&quot; to create one.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            /* Facilities & Amenities Page */
-            <div className="flex flex-col items-center justify-center min-h-[60vh]">
-              <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center mb-6">
-                <Building2 className="h-10 w-10 text-muted-foreground" />
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 text-center">
-                Add Facilities & Amenities
-              </h1>
-              <p className="text-muted-foreground text-center max-w-md">
-                This section is coming soon. You&apos;ll be able to manage facilities and amenities here.
-              </p>
+        .page {
+          min-height: 100vh;
+          background-color: var(--paper);
+          font-family: 'DM Sans', sans-serif;
+          display: flex;
+          flex-direction: column;
+          position: relative;
+          overflow: hidden;
+        }
+
+        /* Background grid */
+        .bg-grid {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          z-index: 0;
+          background-image:
+            linear-gradient(var(--rule) 1px, transparent 1px),
+            linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+          background-size: 80px 80px;
+          mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 40%, transparent 100%);
+        }
+
+        /* Corner ornaments */
+        .corner {
+          position: absolute;
+          width: 120px;
+          height: 120px;
+          pointer-events: none;
+          z-index: 1;
+        }
+        .corner-tl { top: 32px; left: 32px; }
+        .corner-br { bottom: 32px; right: 32px; transform: rotate(180deg); }
+
+        .main {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 80px 24px;
+          position: relative;
+          z-index: 2;
+          text-align: center;
+        }
+
+        .eyebrow {
+          font-family: 'DM Sans', sans-serif;
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.25em;
+          text-transform: uppercase;
+          color: var(--gold);
+          margin-bottom: 28px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .eyebrow::before, .eyebrow::after {
+          content: '';
+          display: block;
+          width: 40px;
+          height: 1px;
+          background: var(--gold);
+          opacity: 0.5;
+        }
+
+        .title {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: clamp(52px, 8vw, 96px);
+          font-weight: 300;
+          line-height: 1;
+          color: var(--ink);
+          letter-spacing: -0.02em;
+          margin-bottom: 8px;
+        }
+
+        .title em {
+          font-style: italic;
+          color: var(--gold);
+        }
+
+        .subtitle-line {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+          margin: 32px 0 52px;
+        }
+
+        .subtitle-line::before, .subtitle-line::after {
+          content: '';
+          display: block;
+          width: 60px;
+          height: 0.5px;
+          background: var(--ink);
+          opacity: 0.2;
+        }
+
+        .subtitle {
+          font-family: 'DM Sans', sans-serif;
+          font-size: 15px;
+          font-weight: 300;
+          color: var(--ink-soft);
+          letter-spacing: 0.03em;
+        }
+
+        .cta-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 14px;
+          background: var(--ink);
+          color: var(--paper);
+          font-family: 'DM Sans', sans-serif;
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          text-decoration: none;
+          padding: 18px 44px;
+          border-radius: 2px;
+          transition: background 0.2s, gap 0.25s;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .cta-link::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: var(--gold);
+          transform: translateX(-100%);
+          transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+          z-index: 0;
+        }
+
+        .cta-link:hover::before {
+          transform: translateX(0);
+        }
+
+        .cta-link span, .cta-arrow {
+          position: relative;
+          z-index: 1;
+        }
+
+        .cta-link:hover {
+          gap: 20px;
+        }
+
+        .cta-arrow {
+          display: inline-block;
+          width: 16px;
+          height: 1px;
+          background: currentColor;
+          position: relative;
+          z-index: 1;
+          flex-shrink: 0;
+          transition: width 0.25s;
+        }
+
+        .cta-arrow::after {
+          content: '';
+          position: absolute;
+          right: 0;
+          top: -3px;
+          width: 6px;
+          height: 6px;
+          border-right: 1px solid currentColor;
+          border-top: 1px solid currentColor;
+          transform: rotate(45deg);
+        }
+
+        /* Stats row */
+        .stats {
+          display: flex;
+          align-items: center;
+          gap: 48px;
+          margin-top: 80px;
+          padding-top: 40px;
+          border-top: 0.5px solid var(--rule);
+        }
+
+        .stat {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+        }
+
+        .stat-num {
+          font-family: 'Cormorant Garamond', serif;
+          font-size: 32px;
+          font-weight: 600;
+          color: var(--ink);
+          line-height: 1;
+        }
+
+        .stat-label {
+          font-size: 11px;
+          font-weight: 400;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--ink-soft);
+        }
+
+        .stat-divider {
+          width: 0.5px;
+          height: 40px;
+          background: var(--rule);
+          flex-shrink: 0;
+        }
+
+        /* Footer */
+        .footer {
+          padding: 24px;
+          text-align: center;
+          position: relative;
+          z-index: 2;
+          font-size: 12px;
+          color: var(--ink-soft);
+          letter-spacing: 0.05em;
+          border-top: 0.5px solid var(--rule);
+        }
+
+        @media (max-width: 600px) {
+          .corner { width: 70px; height: 70px; }
+          .corner-tl { top: 16px; left: 16px; }
+          .corner-br { bottom: 16px; right: 16px; }
+          .stats { gap: 28px; }
+          .stat-num { font-size: 26px; }
+        }
+
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .eyebrow  { animation: fadeUp 0.6s ease both 0.1s; }
+        .title    { animation: fadeUp 0.7s ease both 0.25s; }
+        .subtitle-line { animation: fadeUp 0.6s ease both 0.4s; }
+        .cta-link { animation: fadeUp 0.6s ease both 0.55s; }
+        .stats    { animation: fadeUp 0.6s ease both 0.7s; }
+      `}</style>
+
+      <div className="page">
+        <div className="bg-grid" />
+
+        {/* Top-left corner ornament */}
+        <svg className="corner corner-tl" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 4 L4 116" stroke="#B8965A" strokeWidth="0.5" opacity="0.4"/>
+          <path d="M4 4 L116 4" stroke="#B8965A" strokeWidth="0.5" opacity="0.4"/>
+          <path d="M4 24 L24 4" stroke="#B8965A" strokeWidth="0.5" opacity="0.25"/>
+          <path d="M4 44 L44 4" stroke="#B8965A" strokeWidth="0.5" opacity="0.15"/>
+          <rect x="2" y="2" width="6" height="6" fill="#B8965A" opacity="0.6"/>
+        </svg>
+
+        {/* Bottom-right corner ornament */}
+        <svg className="corner corner-br" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 4 L4 116" stroke="#B8965A" strokeWidth="0.5" opacity="0.4"/>
+          <path d="M4 4 L116 4" stroke="#B8965A" strokeWidth="0.5" opacity="0.4"/>
+          <path d="M4 24 L24 4" stroke="#B8965A" strokeWidth="0.5" opacity="0.25"/>
+          <path d="M4 44 L44 4" stroke="#B8965A" strokeWidth="0.5" opacity="0.15"/>
+          <rect x="2" y="2" width="6" height="6" fill="#B8965A" opacity="0.6"/>
+        </svg>
+
+        <main className="main">
+          <p className="eyebrow">Property Administration</p>
+
+          <h1 className="title">
+            Master<br />
+            <em>Location</em><br />
+            Registry
+          </h1>
+
+          <div className="subtitle-line">
+            <span className="subtitle">Manage developments, facilities &amp; amenities</span>
+          </div>
+
+          <Link href="/dashboard/home" className="cta-link">
+            <span>Go to Dashboard</span>
+            <span className="cta-arrow" />
+          </Link>
+
+          <div className="stats">
+            <div className="stat">
+              <span className="stat-num">UAE</span>
+              <span className="stat-label">Region</span>
             </div>
-          )}
-        </div>
-      </main>
+            <div className="stat-divider" />
+            <div className="stat">
+              <span className="stat-num">AED</span>
+              <span className="stat-label">Currency</span>
+            </div>
+            <div className="stat-divider" />
+            <div className="stat">
+              <span className="stat-num">Sqft</span>
+              <span className="stat-label">Unit</span>
+            </div>
+          </div>
+        </main>
 
-      {/* Add Location Modal */}
-      <AddLocationModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleAddLocation}
-      />
-    </div>
+        <footer className="footer">
+          © 2026 Property Admin
+        </footer>
+      </div>
+    </>
   )
 }
